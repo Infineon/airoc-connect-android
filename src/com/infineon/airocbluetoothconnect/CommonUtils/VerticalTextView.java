@@ -1,5 +1,5 @@
 /*
- * Copyright 2014-2025, Cypress Semiconductor Corporation (an Infineon company) or
+ * Copyright 2014-2026, Cypress Semiconductor Corporation (an Infineon company) or
  * an affiliate of Cypress Semiconductor Corporation.  All rights reserved.
  *
  * This software, including source code, documentation and related
@@ -38,12 +38,13 @@ import android.graphics.Canvas;
 import android.text.TextPaint;
 import android.util.AttributeSet;
 import android.view.Gravity;
-import android.widget.TextView;
+
+import androidx.appcompat.widget.AppCompatTextView;
 
 /**
  * Custom TextView for vertical display
  */
-public class VerticalTextView extends TextView {
+public class VerticalTextView extends AppCompatTextView {
     private final boolean mTopDown;
 
     public VerticalTextView(Context context, AttributeSet attrs) {

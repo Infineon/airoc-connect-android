@@ -54,7 +54,7 @@
         android:contentDescription="@string/glucose_icon"
         android:src="@drawable/icon_info"
         android:visibility="invisible"
-        android:tint="@color/accent"/>
+        app:tint="@color/accent" />
 
     <ScrollView
         android:id="@+id/scroll_glucose"

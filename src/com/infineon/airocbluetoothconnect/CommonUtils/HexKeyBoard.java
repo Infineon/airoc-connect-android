@@ -1,5 +1,5 @@
 /*
- * Copyright 2014-2025, Cypress Semiconductor Corporation (an Infineon company) or
+ * Copyright 2014-2026, Cypress Semiconductor Corporation (an Infineon company) or
  * an affiliate of Cypress Semiconductor Corporation.  All rights reserved.
  *
  * This software, including source code, documentation and related
@@ -39,6 +39,7 @@ import android.bluetooth.BluetoothGattCharacteristic;
 import android.bluetooth.BluetoothGattDescriptor;
 import android.content.Context;
 import android.os.Bundle;
+import android.text.Editable;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
@@ -48,6 +49,8 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 
 import com.infineon.airocbluetoothconnect.R;
+
+import java.util.regex.Pattern;
 
 /**
  * HexKey board to be displayed when writing a value to characteristics and descriptors
@@ -75,8 +78,7 @@ public class HexKeyBoard extends Dialog implements View.OnClickListener {
     private ImageButton mBtnback;
 
     // Converting to hex variables
-    private String hexValueString = "";
-    private String hexsubstring = "0x";
+    private static final Pattern HEX_VALUE_PATTERN = Pattern.compile("0x[0-9a-fA-F]{1,2}(\\s+0x[0-9a-fA-F]{1,2})*");
 
     // HexValue entered
     private EditText mHexvalue;
@@ -195,7 +197,12 @@ public class HexKeyBoard extends Dialog implements View.OnClickListener {
             @Override
             public void onClick(View v) {
                 if (mHexvalue.getText().toString().length() > 0) {
-                    String hexValueString = mHexvalue.getText().toString();
+                    String hexValueString = mHexvalue.getText().toString().trim();
+                    // The field accepts pasted text, which Utils.convertingToByteArray cannot parse
+                    if (!HEX_VALUE_PATTERN.matcher(hexValueString).matches()) {
+                        mHexvalue.setError(getContext().getString(R.string.gatt_details_invalid_hex));
+                        return;
+                    }
                     mDialogListener.dialogOkPressed(hexValueString);
                 } else {
                     mHexvalue.setText("");
@@ -278,70 +285,75 @@ public class HexKeyBoard extends Dialog implements View.OnClickListener {
      * HexValue appending with hexSubstring
      */
     private void hexUpdate() {
-        hexsubstring = "0x";
-        hexValueString = hexValueString + " " + hexsubstring;
-        hexsubstring = "";
-        mHexvalue.setText(hexValueString.trim());
-        mHexvalue.setSelection(hexValueString.trim().length());
+        String text = mHexvalue.getText().toString().trim();
+        setValueAtEnd(text.isEmpty() ? "0x" : text + " 0x");
+    }
+
+    private void setValueAtEnd(String value) {
+        mHexvalue.setText(value);
+        mHexvalue.setSelection(value.length());
     }
 
     /**
-     * Update the editText field with hexValues
+     * Inserts the key at the cursor (replacing a selection); typing at the end starts a new byte
+     * once the last one is complete.
      *
      * @param string
      */
     private void hexValueUpatetemp(String string) {
-        if (hexValueString.length() != 0) {
-
-            String[] splited = hexValueString.split("\\s+");
-
-            int arrayCount = splited.length;
-            if (arrayCount != 0) {
-                String lastValue = splited[arrayCount - 1];
-                int last = lastValue.length();
-                if (last == 4) {
-                    hexValueString = hexValueString + " 0x" + string;
-                } else if (last == 3 || last == 2) {
-                    hexValueString = hexValueString + string;
-                }
-
-                mHexvalue.setText(hexValueString.trim());
-                mHexvalue.setSelection(hexValueString.trim().length());
-            }
-        } else {
-            hexValueString = "0x" + string;
-            mHexvalue.setText(hexValueString.trim());
-            mHexvalue.setSelection(hexValueString.trim().length());
+        Editable text = mHexvalue.getText();
+        int start = Math.max(mHexvalue.getSelectionStart(), 0);
+        int end = Math.max(mHexvalue.getSelectionEnd(), 0);
+        if (start > end) {
+            int tmp = start;
+            start = end;
+            end = tmp;
         }
+
+        if (text.length() == 0) {
+            setValueAtEnd("0x" + string);
+            return;
+        }
+
+        String value = text.toString();
+        if (start == value.length() && end == start) {
+            String[] tokens = value.trim().split("\\s+");
+            if (tokens[tokens.length - 1].length() == 4) {
+                setValueAtEnd(value.trim() + " 0x" + string);
+                return;
+            }
+        }
+
+        text.replace(start, end, string);
+        mHexvalue.setSelection(start + string.length());
     }
 
     /**
-     * Custom keyboard back pressed action
+     * Custom keyboard back pressed action: removes the selection or one character before the cursor
      */
     private void backbuttonpressed() {
+        Editable text = mHexvalue.getText();
+        int start = Math.max(mHexvalue.getSelectionStart(), 0);
+        int end = Math.max(mHexvalue.getSelectionEnd(), 0);
+        if (start > end) {
+            int tmp = start;
+            start = end;
+            end = tmp;
+        }
+        if (start == end) {
+            if (start == 0) {
+                return;
+            }
+            start--;
+        }
+        text.delete(start, end);
 
-        if (hexValueString.length() != 0) {
-
-            String[] splited = hexValueString.split("\\s+");
-
-            int last = splited.length;
-            if (last != 0) {
-                String substring = splited[last - 1];
-                if ((substring.length() == 4) || (substring.length() == 3)) {
-                    substring = substring.substring(0, substring.length() - 1);
-                    splited[last - 1] = substring;
-                    hexValueString = "";
-                    for (int i = 0; i < splited.length; i++) {
-                        hexValueString = hexValueString + " " + splited[i];
-                    }
-                } else if (substring.length() == 2) {
-                    hexValueString = "";
-                    for (int i = 0; i < splited.length - 1; i++) {
-                        hexValueString = hexValueString + " " + splited[i];
-                    }
-                }
-                mHexvalue.setText(hexValueString.trim());
-                mHexvalue.setSelection(hexValueString.trim().length());
+        // Do not leave a dangling "0x" prefix at the end
+        String value = text.toString();
+        if (mHexvalue.getSelectionStart() == value.length()) {
+            String trimmed = value.replaceAll("(^|\\s+)0x?$", "");
+            if (!trimmed.equals(value)) {
+                setValueAtEnd(trimmed);
             }
         }
     }

@@ -1,5 +1,5 @@
 /*
- * Copyright 2014-2025, Cypress Semiconductor Corporation (an Infineon company) or
+ * Copyright 2014-2026, Cypress Semiconductor Corporation (an Infineon company) or
  * an affiliate of Cypress Semiconductor Corporation.  All rights reserved.
  *
  * This software, including source code, documentation and related
@@ -141,7 +141,7 @@ public class GattDetailsFragment extends Fragment implements DialogListener, OnC
 
             @Override
             public void onClick(View v) {
-                getActivity().onBackPressed();
+                requireActivity().getOnBackPressedDispatcher().onBackPressed();
 
             }
         });
@@ -186,6 +186,7 @@ public class GattDetailsFragment extends Fragment implements DialogListener, OnC
         mBtnWrite.setOnClickListener(this);
         mHexValue.setOnClickListener(this);
         mAsciiValue.setOnClickListener(this);
+        mAsciiValue.setSelectAllOnFocus(true);
         mAsciiValue.setEnabled(false);
         mHexValue.setEnabled(false);
         /**
@@ -212,7 +213,7 @@ public class GattDetailsFragment extends Fragment implements DialogListener, OnC
             @Override
             public void onFocusChange(View view, boolean hasfocus) {
                 if (hasfocus) {
-                    clearAll();
+                    clearResultFields();
                 }
             }
         });
@@ -327,6 +328,23 @@ public class GattDetailsFragment extends Fragment implements DialogListener, OnC
                 BluetoothLeService.readDescriptor(descriptor);
             }
         }
+        updateWriteAvailability();
+    }
+
+    /**
+     * A writable characteristic that also indicates (e.g. a control point) can be written only
+     * after indications are enabled, otherwise the peripheral rejects the write.
+     */
+    private void updateWriteAvailability() {
+        boolean writable = BluetoothLeService.isPropertySupported(mCharacteristic, BluetoothGattCharacteristic.PROPERTY_WRITE | BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE);
+        boolean indicatable = BluetoothLeService.isPropertySupported(mCharacteristic, BluetoothGattCharacteristic.PROPERTY_INDICATE);
+        if (!writable || !indicatable) {
+            return;
+        }
+        boolean indicationEnabled = mStopIndicateText.contentEquals(mBtnIndicate.getText());
+        mBtnWrite.setEnabled(indicationEnabled);
+        mAsciiValue.setEnabled(indicationEnabled);
+        mHexValue.setEnabled(indicationEnabled);
     }
 
     /**
@@ -428,9 +446,16 @@ public class GattDetailsFragment extends Fragment implements DialogListener, OnC
      * Clearing all fields
      */
     private void clearAll() {
+        clearResultFields();
+        mAsciiValue.setText("");
+    }
+
+    /**
+     * Clears everything except the ASCII input, so the user can correct a typo instead of retyping
+     */
+    private void clearResultFields() {
         mTimeValue.setText("");
         mDateValue.setText("");
-        mAsciiValue.setText("");
         mHexValue.setText("");
     }
 
@@ -447,7 +472,7 @@ public class GattDetailsFragment extends Fragment implements DialogListener, OnC
                 break;
 
             case R.id.txtascii:
-                clearAll();
+                clearResultFields();
                 break;
 
             case R.id.txtread:
@@ -485,6 +510,7 @@ public class GattDetailsFragment extends Fragment implements DialogListener, OnC
                     mBtnIndicate.setText(mStartIndicateText);
                     mIsIndicateEnabled = false;
                 }
+                updateWriteAvailability();
                 break;
         }
     }
@@ -571,6 +597,7 @@ public class GattDetailsFragment extends Fragment implements DialogListener, OnC
                     mBtnNotify.setText(mStopNotifyText);
                 break;
         }
+        updateWriteAvailability();
     }
 
     /**

@@ -100,7 +100,7 @@
     <string name="alert_message_service_undiscovered">No services found</string>
 
     <string name="alert_message_location_permission_required_title">Location permission required</string>
-    <string name="alert_message_location_permission_required_message">Starting from Android 6.0 Marshmallow, the system requires location access in order to scan Bluetooth® LE Devices devices. \n\nBluetooth beacons iBeacons or Eddystone or similar may be used to determine the user\'s location. \n\nThe AIROC™ Bluetooth® Connect App uses the location information only for scanning Bluetooth® LE Devices devices when the application is opened and never uses when the application is sent to the background or when the application is closed.</string>
+    <string name="alert_message_location_permission_required_message">Starting from Android 6.0 Marshmallow, the system requires location access in order to scan Bluetooth® LE devices. \n\nBluetooth beacons iBeacons or Eddystone or similar may be used to determine the user\'s location. \n\nThe AIROC™ Bluetooth® Connect App uses the location information only for scanning Bluetooth® LE devices when the application is opened and never uses when the application is sent to the background or when the application is closed.</string>
 
     <string name="alert_message_storage_permission_required_title">Storage permission required</string>
     <string name="alert_message_storage_permission_required_message">Starting from Android 6.0 Marshmallow the system requires storage permission to read/write files on the storage.</string>
@@ -185,7 +185,7 @@
     <string name="glucose_btn_clear">Clear</string>
 
     <!-- About Fragment elements -->
-    <string name="copyright_text">Copyright © 2014–2025, Cypress Semiconductor Corporation (an Infineon company) or an affiliate of Cypress Semiconductor Corporation. All rights reserved. Other names and brands may be claimed as property of their respective owners.\n\nFor End User License Agreement, Open Source Licenses Used, and app’s User Guide refer to the <a href="https://www.infineon.com/cms/en/design-support/tools/utilities/wireless-connectivity/airoc-bluetooth-connect-app-mobile-app/">AIROC™ Bluetooth® Connect App Website</a></string>
+    <string name="copyright_text">Copyright © 2014–2026, Cypress Semiconductor Corporation (an Infineon company) or an affiliate of Cypress Semiconductor Corporation. All rights reserved. Other names and brands may be claimed as property of their respective owners.\n\nFor End User License Agreement, Open Source Licenses Used, and app’s User Guide refer to the <a href="https://www.infineon.com/cms/en/design-support/tools/utilities/wireless-connectivity/airoc-bluetooth-connect-app-mobile-app/">AIROC™ Bluetooth® Connect App Website</a></string>
 
     <!-- Contact Fragment elements -->
     <string name="cypress_semiconductors_address">Infineon Service Center (call us: +49 89 234 65555)</string>
@@ -237,6 +237,7 @@
     <string name="button_ok">OK</string>
     <string name="button_cancel">Cancel</string>
     <string name="gatt_details_popup_heading">Enter Hex values</string>
+    <string name="gatt_details_invalid_hex">Format is not supported. Use HEX bytes, e.g. 0x01 0xAB</string>
     <string name="gatt_details_descriptors">Descriptors</string>
     <string name="gatt_details_ascii_popup_heading">Enter ASCII values</string>
 

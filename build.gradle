@@ -1,5 +1,5 @@
 def appName = "AIROC™ Bluetooth® Connect App"
-def appVersion = "1.5.1"
+def appVersion = "1.5.2"
 
 apply plugin: 'com.android.application'
 
@@ -37,7 +37,6 @@ android {
             java.srcDirs = ['src']
             resources.srcDirs = ['src']
             aidl.srcDirs = ['src']
-            renderscript.srcDirs = ['src']
             res.srcDirs = ['res']
             assets.srcDirs = ['assets']
         }
@@ -53,14 +52,15 @@ android {
     }
     defaultConfig {
         namespace "com.infineon.airocbluetoothconnect"
-        compileSdkVersion 34
+        compileSdkVersion 36
         minSdkVersion 28
-        targetSdkVersion 35
+        targetSdkVersion 36
         applicationId "com.infineon.airocbluetoothconnect"
         // Get BUILD_NUMBER from environment if possible. 1 is the least possible build number
         def buildNumber = "${System.getenv('BUILD_NUMBER') ?: 1}".toInteger()
-        def version = "${appVersion}.${buildNumber}"
-        versionName "$version"
+        // versionCode must increase monotonically for Google Play, so it stays tied to the
+        // pipeline counter while the customer facing name holds the release version only.
+        versionName "$appVersion"
         versionCode buildNumber
     }
     buildTypes {
@@ -71,7 +71,6 @@ android {
     productFlavors {
     }
     buildFeatures {
-        renderScript true
         aidl true
         buildConfig true
     }

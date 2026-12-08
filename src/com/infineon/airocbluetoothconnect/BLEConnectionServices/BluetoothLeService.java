@@ -1,5 +1,5 @@
 /*
- * Copyright 2014-2025, Cypress Semiconductor Corporation (an Infineon company) or
+ * Copyright 2014-2026, Cypress Semiconductor Corporation (an Infineon company) or
  * an affiliate of Cypress Semiconductor Corporation.  All rights reserved.
  *
  * This software, including source code, documentation and related
@@ -581,11 +581,20 @@ public class BluetoothLeService extends Service {
     }
 
     public static void unregisterBroadcastReceiver(Context context, BroadcastReceiver receiver) {
+        // Fragments call this from onDestroy, where the activity may be gone or the receiver never registered
+        if (context == null || receiver == null) {
+            return;
+        }
+
         // Unregistering receiver as a LOCAL receiver
         LocalBroadcastManager.getInstance(context).unregisterReceiver(receiver);
 
         // Unregistering receiver as a GLOBAL receiver
-        context.unregisterReceiver(receiver);
+        try {
+            context.unregisterReceiver(receiver);
+        } catch (IllegalArgumentException e) {
+            Logger.e("BluetoothLeService: receiver is not registered: " + receiver);
+        }
     }
 
     public static void exchangeGattMtu(int mtu) {

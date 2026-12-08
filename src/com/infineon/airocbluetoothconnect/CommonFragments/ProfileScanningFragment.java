@@ -1,5 +1,5 @@
 /*
- * Copyright 2014-2025, Cypress Semiconductor Corporation (an Infineon company) or
+ * Copyright 2014-2026, Cypress Semiconductor Corporation (an Infineon company) or
  * an affiliate of Cypress Semiconductor Corporation.  All rights reserved.
  *
  * This software, including source code, documentation and related
@@ -348,6 +348,9 @@ public class ProfileScanningFragment extends FragmentWithPermissionCheck impleme
         BluetoothAdapter bluetoothAdapter = getBluetoothAdapter();
         if (bluetoothAdapter != null && bluetoothAdapter.isEnabled()) {
             prepareDeviceList();
+        } else {
+            // With Bluetooth off no scan starts, so the permission chain must continue from here
+            permissionManager.checkAndRequestPrimaryPermissions();
         }
         checkLocationEnabled();
 

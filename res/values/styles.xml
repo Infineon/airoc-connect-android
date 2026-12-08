@@ -7,6 +7,14 @@
         <item name="colorPrimaryDark">@color/primary_dark</item>
         <item name="colorAccent">@color/accent</item>
 
+        <!-- Only honoured below API 35; newer releases enforce edge-to-edge and the
+             status bar is painted by R.id.status_bar_protection instead. -->
+        <item name="android:colorPrimaryDark">@color/primary_dark</item>
+        <item name="android:statusBarColor">@color/primary_dark</item>
+
+        <!-- Without this the action bar shadow falls on the status bar strip above it. -->
+        <item name="actionBarStyle">@style/Infineon.ActionBar</item>
+
         <!-- Secondary brand color-->
         <item name="colorSecondary">@color/secondary</item>
 
@@ -21,6 +29,17 @@
     <style name="AppTheme.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="Infineon.ActionBar" parent="Widget.AppCompat.ActionBar.Solid">
+        <item name="elevation">0dp</item>
+    </style>
+
+    <!-- The splash background is white, so the status bar must not inherit the
+         toolbar colour from AppTheme, and the system bar icons must be dark. -->
+    <style name="AppTheme.Splash" parent="AppTheme.NoActionBar">
+        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 
     <style name="CustomProgressBar" parent="@style/Widget.AppCompat.ProgressBar.Horizontal">

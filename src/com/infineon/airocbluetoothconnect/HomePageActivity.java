@@ -1,5 +1,5 @@
 /*
- * Copyright 2014-2025, Cypress Semiconductor Corporation (an Infineon company) or
+ * Copyright 2014-2026, Cypress Semiconductor Corporation (an Infineon company) or
  * an affiliate of Cypress Semiconductor Corporation.  All rights reserved.
  *
  * This software, including source code, documentation and related
@@ -54,10 +54,13 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.FileProvider;
 import androidx.core.view.GravityCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 
@@ -257,6 +260,8 @@ public class HomePageActivity extends AppCompatActivity implements NavigationDra
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         }
         setContentView(R.layout.activity_main);
+        applyStatusBarProtection();
+        getOnBackPressedDispatcher().addCallback(this, mOnBackPressedCallback);
 
         mPairedString = getResources().getString(R.string.bluetooth_pair);
         mNotPairedString = getResources().getString(R.string.bluetooth_unpair);
@@ -312,6 +317,18 @@ public class HomePageActivity extends AppCompatActivity implements NavigationDra
         Intent gattServiceIntent = new Intent(getApplicationContext(), BluetoothLeService.class);
         startService(gattServiceIntent);
         updateWithNewFragment();
+    }
+
+    private void applyStatusBarProtection() {
+        final View statusBarProtection = findViewById(R.id.status_bar_protection);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root_container), (view, insets) -> {
+            int topInset = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
+            if (statusBarProtection.getLayoutParams().height != topInset) {
+                statusBarProtection.getLayoutParams().height = topInset;
+                statusBarProtection.requestLayout();
+            }
+            return insets;
+        });
     }
 
     private void updateWithNewFragment() {
@@ -398,11 +415,31 @@ public class HomePageActivity extends AppCompatActivity implements NavigationDra
         setIntent(intent);
     }
 
+    private final OnBackPressedCallback mOnBackPressedCallback = new OnBackPressedCallback(true) {
+        @Override
+        public void handleOnBackPressed() {
+            handleBackPressed();
+        }
+    };
+
+    /**
+     * Runs the platform default back handling, which this activity otherwise intercepts.
+     */
+    private void performDefaultBack() {
+        mOnBackPressedCallback.setEnabled(false);
+        getOnBackPressedDispatcher().onBackPressed();
+        mOnBackPressedCallback.setEnabled(true);
+    }
+
     /**
      * Handling the back pressed actions
      */
-    @Override
-    public void onBackPressed() {
+    private void handleBackPressed() {
+
+        // The platform no longer collapses an expanded search view on Back once a callback is registered
+        if (getSupportActionBar() != null && getSupportActionBar().collapseActionView()) {
+            return;
+        }
 
         // Getting the current active fragment
         Fragment currentFragment = getSupportFragmentManager().findFragmentById(R.id.container);
@@ -444,14 +481,14 @@ public class HomePageActivity extends AppCompatActivity implements NavigationDra
                 overridePendingTransition(R.anim.slide_right, R.anim.push_right);
                 startActivity(intent);
                 overridePendingTransition(R.anim.slide_left, R.anim.push_left);
-                super.onBackPressed();
+                performDefaultBack();
             } else if (currentFragment instanceof GattDescriptorFragment) {
                 AIROCBluetoothConnectApp application = (AIROCBluetoothConnectApp) getApplication();
                 BluetoothGattDescriptor descriptor = application.getBluetoothGattDescriptor();
                 if (descriptor != null) {
                     BluetoothLeService.readDescriptor(descriptor);
                 }
-                super.onBackPressed();
+                performDefaultBack();
             } else if (currentFragment instanceof OTAFirmwareUpgradeFragment) {
                 if (OTAFirmwareUpgradeFragment.mFileUpgradeStarted) {
                     AlertDialog alert;
@@ -490,10 +527,10 @@ public class HomePageActivity extends AppCompatActivity implements NavigationDra
                     }
                 } else {
                     Utils.setUpActionBar(this, R.string.profile_control_fragment);
-                    super.onBackPressed();
+                    performDefaultBack();
                 }
             } else {
-                super.onBackPressed();
+                performDefaultBack();
             }
         }
 
@@ -546,6 +583,10 @@ public class HomePageActivity extends AppCompatActivity implements NavigationDra
                 /**
                  * Data Logger
                  */
+                // Re-opening from the menu would stack a second instance and break the Back chain
+                if (getSupportFragmentManager().findFragmentById(R.id.container) instanceof DataLoggerFragment) {
+                    break;
+                }
                 DataLoggerFragment dataloggerfragment = new DataLoggerFragment();
                 dataloggerfragment.storeActionBar(getSupportActionBar());
                 Utils.moveToFragment(this, dataloggerfragment, Constants.FRAGMENT_DATA_LOGER_TAG, true);
@@ -800,6 +841,7 @@ public class HomePageActivity extends AppCompatActivity implements NavigationDra
                 // Share
                 HomePageActivity.mContainerView.invalidate();
                 View rootView = getWindow().getDecorView().getRootView();
+
                 Intent shareIntent = new Intent();
                 shareIntent.setAction(Intent.ACTION_SEND);
                 shareIntent.setType("image/*");

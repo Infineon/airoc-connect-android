@@ -1,5 +1,5 @@
 /*
- * Copyright 2014-2025, Cypress Semiconductor Corporation (an Infineon company) or
+ * Copyright 2014-2026, Cypress Semiconductor Corporation (an Infineon company) or
  * an affiliate of Cypress Semiconductor Corporation.  All rights reserved.
  *
  * This software, including source code, documentation and related
@@ -40,6 +40,7 @@ import android.content.res.Configuration;
 import android.os.Bundle;
 import android.os.Handler;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.infineon.airocbluetoothconnect.CommonUtils.Logger;
@@ -86,6 +87,7 @@ public class SplashPageActivity extends AppCompatActivity {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         }
         setContentView(R.layout.activity_splash);
+        registerOnBackPressedCallback();
 
         if ((getIntent().getFlags() & Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT) != 0) {
             // Activity was brought to front and not created,
@@ -100,14 +102,20 @@ public class SplashPageActivity extends AppCompatActivity {
         mHandler.postDelayed(mRun, SPLASH_DISPLAY_LENGTH);
     }
 
-    @Override
-    public void onBackPressed() {
-        /**
-         * Disable the handler to execute when user presses back when in
-         * SplashPage Activity
-         */
-        mHandlerFlag = false;
-        super.onBackPressed();
+    private void registerOnBackPressedCallback() {
+        final OnBackPressedCallback callback = new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                /**
+                 * Disable the handler to execute when user presses back when in
+                 * SplashPage Activity
+                 */
+                mHandlerFlag = false;
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, callback);
     }
 
     /**
